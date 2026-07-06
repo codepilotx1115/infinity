@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinity - Code Learning Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0f1d;
+            --bg-card: #111827;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --neon-cyan: #00f2fe;
+            --neon-purple: #4facfe;
+            --kyra-gradient: linear-gradient(135deg, #7f00ff, #00f2fe);
+            --accent-blue: #1e293b;
+            --border-color: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- ONBOARDING OVERLAY --- */
+        #onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .onboarding-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            padding: 2.5rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.1);
+        }
+
+        .logo-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .infinity-logo {
+            font-size: 3rem;
+            background: var(--kyra-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            animation: pulse 2s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; text-shadow: 0 0 15px rgba(0, 242, 254, 0.6); }
+        }
+
+        .onboarding-card h2 {
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+
+        .onboarding-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.25rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: #0d1321;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--neon-cyan);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--kyra-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.4);
+        }
+
+        /* --- MAIN APP INTERFACE --- */
+        #app-shell {
+            display: grid;
+            grid-template-columns: 260px 1fr 320px;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        sidebar {
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--kyra-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: var(--accent-blue);
+            color: var(--neon-cyan);
+        }
+
+        /* Main Workspace Container */
+        main {
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .section-title {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            border-left: 4px solid var(--neon-cyan);
+            padding-left: 0.75rem;
+        }
+
+        /* Grid Framework for Dashboard Modules */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        /* Visual Roadmap View */
+        .roadmap-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .roadmap-card {
+            background: linear-gradient(145deg, #111827, #1f2937);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .roadmap-card:hover {
+            border-color: var(--neon-purple);
+            transform: translateY(-2px);
+        }
+
+        .roadmap-badge {
+            background-color: rgba(127, 0, 255, 0.2);
+            color: #a855f7;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Analytics / Progress View */
+        .analytics-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .metric-box {
+            background-color: #0d1321;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-num {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        /* Gamified Challenges Portal */
+        .challenge-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: #0d1321;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid var(--neon-cyan);
+        }
+
+        .xp-tag {
+            background: var(--kyra-gradient);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* Engineering Blog View */
+        .blog-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .blog-post {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .blog-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-content {
+            font-family: 'Inter', sans-serif;
+            color: #d1d5db;
+            line-height: 1.6;
+            margin-top: 0.75rem;
+        }
+
+        .blog-content code {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: #1e293b;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+        }
+
+        /* --- RIGHT PANEL: KYRA AI & LEADERBOARDS --- */
+        .right-panel {
+            background-color: var(--bg-card);
+            border-left: 1px solid var(--border-color);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+
+        /* Kyra AI Assistant Interface */
+        .kyra-container {
+            background: linear-gradient(180deg, #181127 0%, #111827 100%);
+            border: 1px solid rgba(127, 0, 255, 0.3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            position: relative;
+        }
+
+        .kyra-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: var(--kyra-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .kyra-chatbox {
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 1rem;
+            border: 1px solid #1f2937;
+        }
+
+        .kyra-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .quick-btn {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            color: var(--text-main);
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover {
+            border-color: var(--neon-cyan);
+            background-color: var(--accent-blue);
+        }
+
+        /* Live Leaderboard Module */
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 0.75rem;
+            background-color: #0d1321;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .user-rank-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .rank-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--text-muted);
+            width: 20px;
+        }
+
+        .leaderboard-item.top-user .rank-num {
+            color: var(--neon-cyan);
+        }
+
+        .leaderboard-item.current-user {
+            border: 1px solid var(--neon-purple);
+            background-color: rgba(79, 172, 254, 0.1);
+        }
+
+        /* --- RESPONSIVE ADAPTATIONS --- */
+        @media (max-width: 1024px) {
+            #app-shell {
+                grid-template-columns: 200px 1fr;
+            }
+            .right-panel {
+                grid-column: span 2;
+                max-height: none;
+                order: 3;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #app-shell {
+                grid-template-columns: 1fr;
+            }
+            sidebar {
+                display: none; /* Mobile layout optimization standard */
+            }
+            .dashboard-grid, .roadmap-container {
+                grid-template-columns: 1fr;
+            }
+            .right-panel {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="onboarding-overlay">
+        <div class="onboarding-card">
+            <div class="logo-container">
+                <div class="infinity-logo">∞</div>
+                <h1 style="font-weight: 700; margin-top:0.5rem;">INFINITY</h1>
+            </div>
+            <h2>Welcome Future Engineer</h2>
+            <p>No passwords. No emails. Enter details to join global tracking instantly.</p>
+            
+            <form id="onboarding-form" onsubmit="handleOnboarding(event)">
+                <div class="input-group">
+                    <label for="username">Your Name</label>
+                    <input type="text" id="username" required placeholder="e.g., Alex Developer" autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="userage">Age</label>
+                    <input type="number" id="userage" required placeholder="e.g., 16" min="1" max="120">
+                </div>
+                <button type="submit" class="btn-submit">Enter Platform</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-shell">
+        
+        <sidebar>
+            <div class="nav-brand">∞ Infinity</div>
+            <ul class="nav-menu">
+                <li class="nav-item active">Dashboard</li>
+                <li class="nav-item">Language Curriculums</li>
+                <li class="nav-item">Visual Roadmaps</li>
+                <li class="nav-item">Coding Sandbox</li>
+                <li class="nav-item">Engineering Feed</li>
+            </ul>
+        </sidebar>
+
+        <main>
+            <h1 class="section-title">Core Ecosystem Hub</h1>
+            
+            <div class="dashboard-grid">
+                
+                <div class="card">
+                    <h3>📊 Performance Tracker</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Cloud synchronized metrics</p>
+                    <div class="analytics-row">
+                        <div class="metric-box">
+                            <div class="metric-num" id="display-streak">1</div>
+                            <div class="metric-label">Day Streak</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-num" id="display-xp">120</div>
+                            <div class="metric-label">Total XP</div>
+                        </div>
+                        <div class="metric-box">
+                            <div class="metric-num">450</div>
+                            <div class="metric-label">Lines Compiled</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🏆 Daily Arena Challenges</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Solve to accelerate global ranking</p>
+                    
+                    <div class="challenge-item">
+                        <div>
+                            <h4 style="font-size: 0.9rem;">Reverse an Array In-Place</h4>
+                            <span style="font-size: 0.75rem; color: var(--neon-cyan);">Algorithms • Level 2</span>
+                        </div>
+                        <div class="xp-tag">+50 XP</div>
+                    </div>
+                    
+                    <div class="challenge-item" style="border-left-color: var(--neon-purple);">
+                        <div>
+                            <h4 style="font-size: 0.9rem;">Fix Memory Leak inside Struct</h4>
+                            <span style="font-size: 0.75rem; color: var(--neon-purple);">C Systems • Level 4</span>
+                        </div>
+                        <div class="xp-tag">+120 XP</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem;">🗺️ Structured Curriculums & Pathways</h3>
+                <div class="roadmap-container">
+                    <div class="roadmap-card">
+                        <span class="roadmap-badge">Frontend Web Track</span>
+                        <h4>Modern UI & System Architecture</h4>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">Master HTML5 canvas, production CSS architectures, and reactive framework loops.</p>
+                    </div>
+                    <div class="roadmap-card">
+                        <span class="roadmap-badge" style="background-color:rgba(0, 242, 254, 0.1); color: var(--neon-cyan);">Backend Track</span>
+                        <h4>Systems Data & Distributed Processing</h4>
+                        <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.5rem;">Construct ultra-scalable application endpoints utilizing advanced database clusters and Node.js networks.</p>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title">📰 The Engineering Blog & Tech Feed</h2>
+            <div class="blog-feed">
+                <div class="blog-post">
+                    <div class="blog-meta">POSTED 2 HOURS AGO • ARCHITECTURE & SYSTEMS</div>
+                    <h3>Understanding Pointer Arithmetic and Stack Allocations in C/C++</h3>
+                    <div class="blog-content">
+                        <p>When you initiate variables explicitly inside functions, they initialize directly onto the <code>stack</code> frame context. Manipulating references via pointer arrays shifts address indicators instantly inside system memory blocks:</p>
+                        <pre style="background-color:#0d1321; padding:1rem; border-radius:6px; margin: 0.75rem 0; font-family:'JetBrains Mono', monospace; font-size:0.85rem; color:#a9b1d6; overflow-x:auto;">
+int values[3] = {10, 20, 30};
+int *ptr = values; 
+ptr++; // Arithmetic memory step increments cleanly to address element index 1</pre>
+                        <p>Managing raw storage spaces effectively eliminates standard algorithmic run-time overhead bottlenecks completely.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <div class="right-panel">
+            
+            <div class="kyra-container">
+                <div class="kyra-header">
+                    <span style="font-size:1.2rem;">✨</span> Kyra AI Mentor
+                </div>
+                <div class="kyra-chatbox">
+                    Hello! I am your 24/7 personal software engineering advisor. Ready to accelerate your curriculum execution? Drop your code blocks below!
+                </div>
+                <div class="kyra-actions">
+                    <button class="quick-btn" onclick="alert('Kyra is processing your repository logs...')">🔍 Debug My Code</button>
+                    <button class="quick-btn" onclick="alert('Compiling a custom recursion test sequence...')">📝 Give Me Quiz</button>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="font-size: 1rem; margin-bottom: 0.75rem; letter-spacing: 0.5px;">⚡ Live Weekly Leaderboard</h3>
+                <div class="leaderboard-list">
+                    <div class="leaderboard-item top-user">
+                        <div class="user-rank-info">
+                            <span class="rank-num">#1</span>
+                            <span>CodeWizard_99</span>
+                        </div>
+                        <span style="font-weight:700; color:var(--neon-cyan);">4,850 XP</span>
+                    </div>
+                    <div class="leaderboard-item top-user">
+                        <div class="user-rank-info">
+                            <span class="rank-num">#2</span>
+                            <span>Dev_Byte</span>
+                        </div>
+                        <span style="font-weight:700; color:var(--neon-cyan);">4,120 XP</span>
+                    </div>
+                    <div class="leaderboard-item current-user" id="leaderboard-user-row">
+                        <div class="user-rank-info">
+                            <span class="rank-num" style="color:var(--neon-purple);">#3</span>
+                            <span id="target-user-display">Guest Learner</span>
+                        </div>
+                        <span style="font-weight:700; color:var(--neon-purple);" id="target-xp-display">120 XP</span>
+                    </div>
+                    <div class="leaderboard-item">
+                        <div class="user-rank-info">
+                            <span class="rank-num">#4</span>
+                            <span>StackOverlord</span>
+                        </div>
+                        <span style="font-weight:700; color:var(--text-muted);">95 XP</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        function handleOnboarding(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('username').value;
+            const ageInput = document.getElementById('userage').value;
+            
+            if(nameInput && ageInput) {
+                // Instantly update layout state nodes globally
+                document.getElementById('target-user-display').innerText = nameInput + ` (${ageInput})`;
+                document.getElementById('display-xp').innerText = "150"; // Award bonus registration package point pool instantly
+                document.getElementById('target-xp-display').innerText = "150 XP";
+                
+                // Animate overlay dismissal cleanly
+                const overlay = document.getElementById('onboarding-overlay');
+                overlay.style.opacity = '0';
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
