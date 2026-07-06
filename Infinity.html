@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinity - Learn Coding</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0a0f24;
+            --bg-card: #111a36;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --neon-cyan: #00f2fe;
+            --neon-purple: #9d4edd;
+            --gradient-accent: linear-gradient(135deg, #9d4edd, #00f2fe);
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+        }
+
+        .splash-logo {
+            font-size: 5rem;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        .splash-title {
+            margin-top: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            font-size: 1.8rem;
+            background: var(--gradient-accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* --- LOCAL PROFILE ONBOARDING --- */
+        #auth-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9000;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+
+        .auth-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .auth-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background-color: rgba(10, 15, 36, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 8px;
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--neon-cyan);
+        }
+
+        .primary-btn {
+            background: var(--gradient-accent);
+            color: var(--text-main);
+            border: none;
+            border-radius: 8px;
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(157, 78, 221, 0.4);
+        }
+
+        /* --- MAIN SYSTEM LAYOUT --- */
+        #app-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100%;
+            background-color: var(--bg-card);
+            border-right: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 24px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .sidebar-brand i {
+            color: var(--neon-cyan);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 12px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+            margin-bottom: 4px;
+        }
+
+        .sidebar-link:hover, .sidebar-link.active {
+            color: var(--text-main);
+            background-color: rgba(0, 242, 254, 0.1);
+        }
+
+        .sidebar-link.active {
+            border-left: 3px solid var(--neon-cyan);
+        }
+
+        .sidebar-link i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--gradient-accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .main-viewport {
+            margin-left: 260px;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .app-section {
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .app-section.active-section {
+            display: block;
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+        }
+
+        .section-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+        }
+
+        /* --- DASHBOARD VIEW --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.15), rgba(0, 242, 254, 0.15));
+            border: 1px solid rgba(0, 242, 254, 0.2);
+            border-radius: 16px;
+            padding: 30px;
+            grid-column: 1 / -1;
+        }
+
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            grid-column: 1 / -1;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+
+        .stat-icon.streak { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .stat-icon.courses { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .stat-icon.xp { background: rgba(234, 179, 8, 0.15); color: #eab308; }
+
+        .stat-info span { display: block; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+        .stat-info strong { font-size: 1.4rem; }
+
+        /* --- MATRIX CURRICULUM VIEW --- */
+        .filter-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .filter-badge {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-badge.active, .filter-badge:hover {
+            background-color: var(--neon-cyan);
+            color: var(--bg-dark);
+            font-weight: 600;
+        }
+
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .course-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--gradient-accent);
+        }
+
+        .course-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+        }
+
+        .price-tag {
+            background-color: rgba(0, 242, 254, 0.1); color: var(--neon-cyan); font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 6px;
+        }
+
+        /* --- CURRICULUM MODAL TIER --- */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,8,20,0.8); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; max-width: 700px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 30px;
+        }
+
+        .level-tier {
+            margin-top: 16px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 8px; border-left: 4px solid var(--neon-purple);
+        }
+
+        .level-tier h5 { color: var(--neon-cyan); font-size: 1rem; margin-bottom: 6px;}
+
+        /* --- KYRA AI MENTOR --- */
+        .kyra-container {
+            background-color: var(--bg-card); border: 1px solid rgba(157, 78, 221, 0.3); border-radius: 16px; height: calc(100vh - 180px); display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        .kyra-header {
+            background: linear-gradient(90deg, #1b1437, #0d1b3e); padding: 20px; border-bottom: 1px solid rgba(157, 78, 221, 0.2); display: flex; align-items: center; justify-content: space-between;
+        }
+
+        .chat-messages { flex-grow: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .message { max-width: 75%; padding: 14px 18px; border-radius: 12px; font-size: 0.95rem; }
+        .message.kyra { background-color: rgba(157, 78, 221, 0.1); border-left: 3px solid var(--neon-purple); align-self: flex-start; }
+        .message.user { background-color: rgba(0, 242, 254, 0.1); border-right: 3px solid var(--neon-cyan); align-self: flex-end; }
+
+        .chat-input-area { padding: 20px; display: flex; gap: 12px; border-top: 1px solid rgba(255,255,255,0.05); }
+        .chat-input-area input { flex-grow: 1; background-color: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 14px; color: white; }
+
+        /* --- INSTANT IDE PRACTICE --- */
+        .ide-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; height: calc(100vh - 200px); }
+        .editor-pane, .output-pane { background-color: #050814; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
+        .pane-header { background-color: var(--bg-card); padding: 12px 20px; font-size: 0.85rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+        
+        .editor-pane textarea { flex-grow: 1; background: transparent; border: none; resize: none; padding: 20px; color: #a6accd; font-family: var(--font-mono); font-size: 0.95rem; }
+        .editor-pane textarea:focus { outline: none; }
+        
+        .accessory-bar { background-color: var(--bg-card); padding: 8px; display: flex; gap: 6px; overflow-x: auto; }
+        .accessory-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; padding: 6px 12px; border-radius: 4px; font-family: var(--font-mono); cursor: pointer; }
+        .output-content { flex-grow: 1; padding: 20px; font-family: var(--font-mono); color: #10b981; white-space: pre-wrap; overflow-y: auto; }
+
+        @keyframes pulse { 0%, 100% { opacity: 0.6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 70px; }
+            .sidebar-brand span, .sidebar-link span, .sidebar-footer { display: none; }
+            .main-viewport { margin-left: 70px; padding: 20px; }
+            .ide-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="splash-logo"><i class="fa-solid fa-infinity"></i></div>
+        <div class="splash-title">INFINITY</div>
+    </div>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h2 style="background: var(--gradient-accent); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px;">Welcome to Infinity</h2>
+            <p>Enter your configuration parameters below to build and sync your progress locally.</p>
+            <div class="input-group">
+                <label>Developer Name</label>
+                <input type="text" id="profile-name" placeholder="e.g., Alex Coder">
+            </div>
+            <div class="input-group">
+                <label>Age</label>
+                <input type="number" id="profile-age" placeholder="e.g., 18">
+            </div>
+            <button class="primary-btn" onclick="handleLocalProfileSetup()">Initialize Profile</button>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <nav class="sidebar">
+            <div class="sidebar-brand"><i class="fa-solid fa-infinity"></i> <span>Infinity</span></div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-link active" onclick="navigate('dashboard', this)"><i class="fa-solid fa-house"></i> <span>Dashboard</span></li>
+                <li class="sidebar-link" onclick="navigate('courses', this)"><i class="fa-solid fa-graduation-cap"></i> <span>Language Packs</span></li>
+                <li class="sidebar-link" onclick="navigate('kyra', this)"><i class="fa-solid fa-robot"></i> <span>Kyra AI Mentor</span></li>
+                <li class="sidebar-link" onclick="navigate('ide', this)"><i class="fa-solid fa-code"></i> <span>Instant IDE</span></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-avatar" id="avatar-badge">DV</div>
+                <div>
+                    <h4 style="font-size:0.9rem;" id="user-display">Developer</h4>
+                    <span style="font-size:0.75rem; color:var(--text-muted);" id="user-age-display">Age: --</span>
+                </div>
+            </div>
+        </nav>
+
+        <main class="main-viewport">
+            <section id="dashboard" class="app-section active-section">
+                <div class="section-header">
+                    <h1>Core Ecosystem Hub</h1>
+                    <p>Track your local progress profile and runtime interactive elements.</p>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="welcome-banner">
+                        <h2 style="margin-bottom: 8px;" id="dashboard-welcome">Welcome back, Developer!</h2>
+                        <p style="color: var(--text-muted);">Your local workspace environment is optimized. Explore and complete introductions across all 20 structural curriculum courses.</p>
+                    </div>
+                    <div class="stats-strip">
+                        <div class="stat-card">
+                            <div class="stat-icon streak"><i class="fa-solid fa-fire"></i></div>
+                            <div class="stat-info"><span>Daily Streak</span><strong>3 Days</strong></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon courses"><i class="fa-solid fa-unlock"></i></div>
+                            <div class="stat-info"><span>Packs Unlocked</span><strong>All Packs</strong></div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon xp"><i class="fa-solid fa-cubes"></i></div>
+                            <div class="stat-info"><span>Global Engine XP</span><strong>2,450 XP</strong></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="courses" class="app-section">
+                <div class="section-header">
+                    <h1>20 Core Language Curriculum Matrix</h1>
+                    <p>Unlock complete Beginner-to-Expert levels seamlessly.</p>
+                </div>
+                <div class="filter-container" id="filter-box">
+                    <span class="filter-badge active" onclick="filterMatrix('All')">All Frameworks</span>
+                </div>
+                <div class="courses-grid" id="matrix-grid"></div>
+            </section>
+
+            <section id="kyra" class="app-section">
+                <div class="kyra-container">
+                    <div class="kyra-header">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="stat-icon" style="background:var(--neon-purple); color:white;"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <div><h3>Kyra Mentor Interface</h3><span style="font-size:0.75rem; color:var(--neon-cyan);">Online Engine</span></div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button class="accessory-btn" onclick="triggerKyraShortcut('Debug My Code')">Debug My Code</button>
+                            <button class="accessory-btn" onclick="triggerKyraShortcut('Give Me a Quiz')">Give Me a Quiz</button>
+                        </div>
+                    </div>
+                    <div class="chat-messages" id="chat-stream">
+                        <div class="message kyra">Hello engineer! I am Kyra. Send me syntax inquiries, algorithmic questions, or optimization trees to begin.</div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Inquire about object paradigms, memory registers, logic pipelines...">
+                        <button class="primary-btn" style="width:auto; margin:0;" onclick="sendToKyra()"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ide" class="app-section">
+                <div class="section-header">
+                    <h1>Instant IDE Sandbox Playground</h1>
+                    <p>Compile, process, and check execution structures directly using runtime environments.</p>
+                </div>
+                <div class="ide-container">
+                    <div class="editor-pane">
+                        <div class="pane-header">
+                            <span>Main.js (JetBrains Mono Node Core)</span>
+                            <button class="primary-btn" style="width:auto; margin:0; padding:6px 16px; font-size:0.8rem;" onclick="executeCode()">Run Script <i class="fa-solid fa-play"></i></button>
+                        </div>
+                        <textarea id="editor-textarea" spellcheck="false">// Interactive Architecture Logic Playground
+function evaluateSystemPerformance() {
+    let frameworkMatrix = ["Data Structs", "Operating Systems", "Cloud Dev"];
+    console.log("Analyzing academic tracking pipelines...");
+    return frameworkMatrix.length + " Core Sectors Active.";
+}
+
+console.log(evaluateSystemPerformance());</textarea>
+                        <div class="accessory-bar">
+                            <button class="accessory-btn" onclick="writeAccessory('{ }')">{ }</button>
+                            <button class="accessory-btn" onclick="writeAccessory('( )')">( )</button>
+                            <button class="accessory-btn" onclick="writeAccessory(';')">;</button>
+                            <button class="accessory-btn" onclick="writeAccessory('=>')">=&gt;</button>
+                            <button class="accessory-btn" onclick="writeAccessory('console.log()')">log</button>
+                        </div>
+                    </div>
+                    <div class="output-pane">
+                        <div class="pane-header">System Output Terminal Log</div>
+                        <div class="output-content" id="console-terminal">> Sandbox execution initialized. Clean state.</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal" id="curriculum-modal" onclick="closeModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <h3 id="modal-title" style="font-size:1.6rem; color:var(--neon-cyan); margin-bottom:6px;">Language</h3>
+            <p id="modal-desc" style="color:var(--text-muted); margin-bottom:20px;"></p>
+            <div id="tiers-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // Complete 20-Language 5-Level Architecture Data Matrix Structure
+        const curriculumDatabase = [
+            { name: "HTML", cat: "Web", price: "Premium Pack", desc: "HyperText Structural Blueprint Optimization Layouts.", tiers: {
+                L1: "Introduction, Editors, Basic Structure, Elements, Attributes, Headings, Paragraphs, Styles, Formatting",
+                L2: "Quotations, Comments, Colors, CSS, Links, Images, Favicon, Page Title",
+                L3: "Tables, Lists, Block & Inline Elements, Div, Classes, IDs, Iframes, JavaScript, File Paths, Head",
+                L4: "Layout, Responsive Web Design, Entities, Symbols, Emojis, Charset, URL Encoding",
+                L5: "Forms, Form Attributes, Input Types, Input Attributes, Canvas, SVG, Audio, Video, Geolocation, Drag & Drop, Web Storage, Web Workers, APIs"
+            }},
+            { name: "CSS", cat: "Web", price: "Premium Pack", desc: "Style Engine Framework Layouts & Design Rules.", tiers: {
+                L1: "Introduction, Syntax, Selectors, Colors, Backgrounds, Borders",
+                L2: "Margins, Padding, Height & Width, Box Model, Outline, Text, Fonts, Icons",
+                L3: "Links, Lists, Tables, Display, Position, Overflow, Float, Flexbox, Grid, Align",
+                L4: "Combinators, Pseudo-classes, Pseudo-elements, Opacity, Navigation Bar, Dropdowns, Forms, Counters, Website Layout",
+                L5: "Units, Specificity, Animations, Transitions, Transforms, Media Queries, Variables"
+            }},
+            { name: "Java", cat: "Systems", price: "Premium Pack", desc: "Object-oriented robust multi-platform compiler environments.", tiers: {
+                L1: "Introduction, Syntax, Variables, Data Types, Type Casting, Operators",
+                L2: "User Input, Strings, Math, Booleans, If-Else, Switch, Loops, Arrays",
+                L3: "Methods, Classes, Objects, Constructors, Modifiers, Encapsulation, Packages",
+                L4: "Inheritance, Polymorphism, Abstraction, Interfaces, Enums, Collections",
+                L5: "File Handling, Exceptions, Threads"
+            }},
+            { name: "JavaScript", cat: "Web", price: "Premium Pack", desc: "Event-driven runtime behavior mechanisms.", tiers: {
+                L1: "Introduction, Output, Statements, Syntax, Comments, Variables, Let, Const",
+                L2: "Operators, Data Types, Functions, Objects, Events, Strings, Numbers, Arrays",
+                L3: "Dates, Math, Booleans, Comparisons, If-Else, Switch, Loops, Sets, Maps",
+                L4: "Classes, Modules, JSON, AJAX, Fetch API, Async/Await",
+                L5: "DOM, BOM, Web APIs"
+            }},
+            { name: "TypeScript", cat: "Web", price: "Premium Pack", desc: "Static structural typing compile configurations.", tiers: {
+                L1: "Introduction, Getting Started, Compilation",
+                L2: "Variables, Data Types, Type Inference",
+                L3: "Functions, Objects, Arrays, Tuples, Enums",
+                L4: "Type Aliases, Interfaces, Classes, Inheritance",
+                L5: "Generics, Utility Types, Modules, Type Assertions, Configuration"
+            }},
+            { name: "C", cat: "Systems", price: "Premium Pack", desc: "Low-level system registers and architecture compilation tracking.", tiers: {
+                L1: "Introduction, Syntax, Output",
+                L2: "Variables, Data Types, Constants, Operators, User Input",
+                L3: "If-Else, Switch, Loops, Functions, Arrays, Strings",
+                L4: "Pointers, Memory",
+                L5: "Structures, Enums, File Handling"
+            }},
+            { name: "C++", cat: "Systems", price: "Premium Pack", desc: "Standard Template Libraries (STL) and robust compilation performance.", tiers: {
+                L1: "Introduction, Syntax",
+                L2: "Variables, Data Types, Operators, User Input, Strings",
+                L3: "Functions, Classes, Objects, Constructors, Encapsulation",
+                L4: "Inheritance, Polymorphism, Templates",
+                L5: "STL, Files, Exceptions"
+            }},
+            { name: "Python", cat: "Data & AI", price: "Premium Pack", desc: "Clean computational pipelines optimized for calculations and AI arrays.", tiers: {
+                L1: "Introduction, Syntax",
+                L2: "Variables, Data Types, Strings, Numbers, Lists, Tuples, Sets, Dictionaries",
+                L3: "If-Else, Loops, Functions, Lambda",
+                L4: "Classes, Inheritance, Modules",
+                L5: "File Handling, Exceptions, Regular Expressions, JSON"
+            }},
+            { name: "C#", cat: "Systems", price: "Premium Pack", desc: "Enterprise structures, runtime managers, and language-integrated queries (LINQ).", tiers: {
+                L1: "Introduction, Syntax",
+                L2: "Variables, Data Types, Operators, Strings, If-Else, Switch, Loops",
+                L3: "Methods, Classes, Objects, Constructors, Properties",
+                L4: "Inheritance, Polymorphism, Interfaces, Enums",
+                L5: "Collections, File Handling, Exceptions, LINQ"
+            }},
+            { name: "SQL", cat: "Data & AI", price: "Premium Pack", desc: "Relational access optimizations, indices structures, and keys.", tiers: {
+                L1: "Introduction, SELECT, WHERE, ORDER BY",
+                L2: "GROUP BY, HAVING, INSERT, UPDATE, DELETE",
+                L3: "CREATE DATABASE, CREATE TABLE, ALTER TABLE, Constraints, Keys",
+                L4: "JOIN, UNION, Views, Indexes",
+                L5: "Stored Procedures, Transactions"
+            }},
+            { name: "Node.js", cat: "Web", price: "Premium Pack", desc: "Server system environments handling requests, events, and file systems.", tiers: {
+                L1: "Introduction, Getting Started", L2: "Modules, HTTP Module", L3: "File System, URL Module, Events", L4: "NPM, Upload Files, Email", L5: "MongoDB, MySQL"
+            }},
+            { name: "Git & GitHub", cat: "Tools", price: "Premium Pack", desc: "Distributed version control environments and action execution deployment trees.", tiers: {
+                L1: "Git Intro, Installation, Repository, Clone", L2: "Local Git Status, Add, Commit, Branch", L3: "Merge, Pull, Push, Remote, Tags, Stash", L4: "GitHub Intro, Create Repo, Clone Repo, Push Code", L5: "Pull Requests, Issues, Fork, Branches, GitHub Pages, GitHub Actions"
+            }},
+            { name: "Machine Learning", cat: "Data & AI", price: "Premium Pack", desc: "Mathematical regression frameworks and algorithmic decision arrays.", tiers: {
+                L1: "Introduction", L2: "Regression", L3: "Classification, Clustering", L4: "Decision Trees, Random Forest", L5: "Model Evaluation, Train/Test Split"
+            }},
+            { name: "Artificial Intelligence", cat: "Data & AI", price: "Premium Pack", desc: "Neural networking pathways, algorithmic processing, and AI applications.", tiers: {
+                L1: "Introduction, AI Basics", L2: "Machine Learning", L3: "Deep Learning, Neural Networks", L4: "NLP, Computer Vision", L5: "Practical AI Applications"
+            }},
+            { name: "Cyber Security", cat: "Tools", price: "Premium Pack", desc: "Authentication schemes, cryptographic encryption protocols, and structural defense configurations.", tiers: {
+                L1: "Introduction", L2: "Authentication, Authorization", L3: "Encryption", L4: "Password Security", L5: "SQL Injection, XSS, HTTPS"
+            }},
+            { name: "Swift", cat: "Mobile", price: "Premium Pack", desc: "Modern declarative compiler layers for high-performance device logic.", tiers: {
+                L1: "Introduction", L2: "Variables, Constants, Data Types, Operators, Strings", L3: "Arrays, Dictionaries, Sets, Control Flow", L4: "Functions, Closures, Classes, Structures, Enumerations", L5: "Protocols, Extensions, Error Handling, Optionals"
+            }},
+            { name: "PHP", cat: "Web", price: "Premium Pack", desc: "Server processes, state structures, cookie tokens, and objective methods.", tiers: {
+                L1: "Introduction, Syntax", L2: "Variables, Echo/Print, Data Types, Strings, Numbers, Math, Constants, Operators", L3: "If-Else, Loops, Arrays, Functions", L4: "Forms, Cookies, Sessions, File Handling", L5: "MySQL, OOP, Exceptions"
+            }},
+            { name: "R", cat: "Data & AI", price: "Premium Pack", desc: "Statistical structures, matrix tracking, and visual graphic matrices.", tiers: {
+                L1: "Introduction", L2: "Variables, Data Types, Vectors, Lists, Matrices, Arrays", L3: "Data Frames, Factors, Functions", L4: "If-Else, Loops", L5: "Graphics, Statistics, Data Analysis"
+            }},
+            { name: "Ruby", cat: "Web", price: "Premium Pack", desc: "Dynamic structural patterns optimizing clean object paradigms.", tiers: {
+                L1: "Introduction, Syntax", L2: "Variables, Data Types, Strings, Numbers, Arrays, Hashes", L3: "Methods, Classes, Objects", L4: "Modules, Blocks, Loops", L5: "Exceptions, File Handling"
+            }},
+            { name: "Go (Golang)", cat: "Systems", price: "Premium Pack", desc: "Parallel routine channels, structural pointer maps, and lightning compilation workflows.", tiers: {
+                L1: "Introduction, Installation, Syntax", L2: "Variables, Constants, Data Types, Operators", L3: "Arrays, Slices, Maps, Functions, Structs", L4: "Pointers, Interfaces", L5: "Goroutines, Channels, Packages, Error Handling"
+            }}
+        ];
+
+        // Transition Timing Sequences
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    checkExistingProfile();
+                }, 500);
+            }, 2000);
+            generateCategoryBadges();
+            renderMatrix('All');
+        });
+
+        function checkExistingProfile() {
+            const storedName = localStorage.getItem('infinity_profile_name');
+            const storedAge = localStorage.getItem('infinity_profile_age');
+            if (storedName && storedAge) {
+                loadProfileIntoApp(storedName, storedAge);
+            } else {
+                document.getElementById('auth-screen').style.display = 'flex';
+            }
+        }
+
+        function handleLocalProfileSetup() {
+            const nameInput = document.getElementById('profile-name').value.trim();
+            const ageInput = document.getElementById('profile-age').value.trim();
+            
+            if(!nameInput || !ageInput) { 
+                alert('Please enter your details to initialize your local progress tracking map.'); 
+                return; 
+            }
+            
+            localStorage.setItem('infinity_profile_name', nameInput);
+            localStorage.setItem('infinity_profile_age', ageInput);
+            loadProfileIntoApp(nameInput, ageInput);
+        }
+
+        function loadProfileIntoApp(name, age) {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app-container').style.display = 'block';
+            
+            document.getElementById('user-display').innerText = name;
+            document.getElementById('user-age-display').innerText = `Age: ${age} years`;
+            document.getElementById('dashboard-welcome').innerText = `Welcome back, ${name}!`;
+            document.getElementById('avatar-badge').innerText = name.substring(0, 2).toUpperCase();
+        }
+
+        function navigate(targetId, el) {
+            document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active-section'));
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(targetId).classList.add('active-section');
+            el.classList.add('active');
+        }
+
+        function generateCategoryBadges() {
+            const cats = ['All', 'Web', 'Systems', 'Data & AI', 'Tools', 'Mobile'];
+            const box = document.getElementById('filter-box');
+            box.innerHTML = cats.map((c, i) => `
+                <span class="filter-badge ${i===0?'active':''}" onclick="filterMatrix('${c}', this)">${c} Architecture</span>
+            `).join('');
+        }
+
+        function filterMatrix(cat, element) {
+            document.querySelectorAll('.filter-badge').forEach(b => b.classList.remove('active'));
+            if(element) element.classList.add('active');
+            renderMatrix(cat);
+        }
+
+        function renderMatrix(filterCategory) {
+            const grid = document.getElementById('matrix-grid');
+            const targetData = filterCategory === 'All' ? curriculumDatabase : curriculumDatabase.filter(d => d.cat === filterCategory);
+            
+            grid.innerHTML = targetData.map(lang => `
+                <div class="course-card">
+                    <div class="course-header">
+                        <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${lang.cat} Matrix</span>
+                        <span class="price-tag">${lang.price}</span>
+                    </div>
+                    <h3 style="margin-bottom:8px; font-size:1.3rem;">${lang.name} Complete</h3>
+                    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:18px;">${lang.desc}</p>
+                    <button class="primary-btn" style="margin-top:auto;" onclick="openCurriculum('${lang.name}')">Inspect 5-Level Path</button>
+                </div>
+            `).join('');
+        }
+
+        function openCurriculum(langName) {
+            const match = curriculumDatabase.find(l => l.name === langName);
+            if(!match) return;
+            document.getElementById('modal-title').innerText = `${match.name} Complete Path Map`;
+            document.getElementById('modal-desc').innerText = match.desc;
+            
+            let tiersHtml = '';
+            for(let key in match.tiers) {
+                tiersHtml += `
+                    <div class="level-tier">
+                        <h5>Level Tracking Profile ${key.replace('L','')}</h5>
+                        <p style="font-size:0.9rem; color:var(--text-main);">${match.tiers[key]}</p>
+                    </div>
+                `;
+            }
+            document.getElementById('tiers-box').innerHTML = tiersHtml;
+            document.getElementById('curriculum-modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('curriculum-modal').style.display = 'none'; }
+
+        // Kyra UI Chat Simulator
+        function sendToKyra() {
+            const input = document.getElementById('chat-input');
+            const txt = input.value.trim();
+            if(!txt) return;
+
+            appendMsg(txt, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                appendMsg(`Processing structural query parsing... Kyra verified your profile track state. For optimization, verify your variable structures in the Instant IDE panel to minimize layout overhead!`, 'kyra');
+            }, 800);
+        }
+
+        function triggerKyraShortcut(type) {
+            appendMsg(`System execution macro request: [${type}]`, 'user');
+            setTimeout(() => {
+                if(type.includes('Code')) {
+                    appendMsg("Kyra System Status: Runtime analysis active. Write or paste your operational logic routine within the IDE panel workspace to trace compilation telemetry output logs.", "kyra");
+                } else {
+                    appendMsg("Interactive Assessment Prompt: Which token configuration introduces immutable data bindings inside a block framework ecosystem context? (A) var (B) const", "kyra");
+                }
+            }, 600);
+        }
+
+        function appendMsg(t, sender) {
+            const stream = document.getElementById('chat-stream');
+            const m = document.createElement('div');
+            m.className = `message ${sender}`;
+            m.innerText = t;
+            stream.appendChild(m);
+            stream.scrollTop = stream.scrollHeight;
+        }
+
+        // Custom Keyboard Accessory Core
+        function writeAccessory(str) {
+            const area = document.getElementById('editor-textarea');
+            const start = area.selectionStart;
+            area.value = area.value.substring(0, start) + str + area.value.substring(area.selectionEnd);
+            area.focus();
+            area.setSelectionRange(start + str.length, start + str.length);
+        }
+
+        // Safe Client-Side Execution Sandboxed Engine
+        function executeCode() {
+            const consoleLog = document.getElementById('console-terminal');
+            consoleLog.innerText = "> Launching compilation runtime matrix environment...\n";
+            try {
+                const code = document.getElementById('editor-textarea').value;
+                let evaluationLogs = [];
+                const interceptor = console.log;
+                
+                console.log = function(...args) {
+                    evaluationLogs.push(args.join(' '));
+                };
+                
+                // Native Client JS Sandboxed Runtime Scope Execution
+                new Function(code)();
+                console.log = interceptor;
+                
+                consoleLog.innerText += evaluationLogs.length ? evaluationLogs.join('\n') : "> Execution clean. No stdout returned flags.";
+            } catch (runtimeError) {
+                consoleLog.innerText += `\n[Runtime Architecture Exception Uncovered]:\n${runtimeError.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
